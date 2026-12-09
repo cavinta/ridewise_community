@@ -193,8 +193,8 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
 
   Widget _buildHeader(BuildContext context) {
     return SliverAppBar(
-      expandedHeight: 170,
-      backgroundColor: AppColors.brandDarkGreen,
+      expandedHeight: 140,
+      backgroundColor: const Color(0xFF184938),
       pinned: true,
       elevation: 0,
       leading: IconButton(
@@ -217,121 +217,124 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
         ),
       ],
       flexibleSpace: FlexibleSpaceBar(
-        background: Stack(
-          fit: StackFit.expand,
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF1B4D3E),
-                    Color(0xFF143B2F),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              right: -40,
-              top: -20,
-              child: Opacity(
-                opacity: 0.08,
-                child: Icon(
-                  Icons.directions_bike_rounded,
-                  size: 240,
-                  color: AppColors.brandLime,
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -70,
-              left: 24,
-              child: Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 4),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.directions_bike_rounded,
-                    color: AppColors.brandDarkGreen,
-                    size: 48,
-                  ),
-                ),
-              ),
-            ),
-          ],
+        background: Container(
+          color: const Color(0xFF184938), // Solid banner as requested
         ),
       ),
     );
   }
 
   Widget _buildCommunityInfo() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 24),
           Row(
-            mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _buildStat('2.4k', 'Riders'),
-              const SizedBox(width: 20),
-              _buildStat('126', 'Online'),
-              const SizedBox(width: 24),
-              ElevatedButton(
-                onPressed: () {
-                  ChatService().joinCommunity(widget.community.userId);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.brandDarkGreen,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF184938),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFF1F4F2), width: 1),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                child: Text(
-                  'Join',
-                  style: GoogleFonts.manrope(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
+                child: const Center(
+                  child: Icon(
+                    Icons.directions_bike_rounded,
+                    color: Colors.white,
+                    size: 40,
                   ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'c/${widget.community.userName}',
-            style: GoogleFonts.manrope(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF152C22),
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              _buildTag('Public', icon: Icons.public_rounded, isPrimary: true),
-              const SizedBox(width: 8),
-              ...widget.community.topics.map((t) => _buildTag('#$t')),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'c/${widget.community.userName}',
+                            style: GoogleFonts.manrope(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF152C22),
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            ChatService().joinCommunity(widget.community.userId);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF184938),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: const StadiumBorder(),
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.add, size: 16),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Join',
+                                style: GoogleFonts.manrope(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(Icons.public_rounded, size: 14, color: Colors.grey[600]),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Public',
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            color: Colors.grey[600],
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        ...widget.community.topics.take(2).map((t) => Padding(
+                          padding: const EdgeInsets.only(right: 12.0),
+                          child: Text(
+                            '#$t',
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              color: Colors.grey[600],
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        )),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 20),
@@ -343,11 +346,19 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
               color: const Color(0xFF5E7065),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              _buildStat('2.4k', 'Riders'),
+              const SizedBox(width: 32),
+              _buildStat('126', 'Online'),
+            ],
+          ),
         ],
       ),
     );
   }
+
 
   Widget _buildTag(String text, {IconData? icon, bool isPrimary = false}) {
     return Container(

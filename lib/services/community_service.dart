@@ -1,99 +1,18 @@
 import 'dart:async';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/chat_models.dart';
+import '../models/community_models.dart';
 
-class Post {
-  final String id;
-  final String communityId;
-  final String? communityName;
-  final String? communitySlug;
-  final String authorId;
-  final String authorName;
-  final String title;
-  final String? content;
-  final String? imageUrl;
-  final int upvotes;
-  final int comments;
-  final int? myVote;
-  final DateTime createdAt;
-
-  Post({
-    required this.id,
-    required this.communityId,
-    this.communityName,
-    this.communitySlug,
-    required this.authorId,
-    required this.authorName,
-    required this.title,
-    this.content,
-    this.imageUrl,
-    this.upvotes = 0,
-    this.comments = 0,
-    this.myVote,
-    required this.createdAt,
-  });
-
-  factory Post.fromSupabase(Map<String, dynamic> data, {String? currentUserId}) {
-    final author = data['profiles'] as Map<String, dynamic>?;
-    final community = data['communities'] as Map<String, dynamic>?;
-    
-    int? myVote;
-    final votes = data['post_votes'] as List?;
-    if (votes != null && votes.isNotEmpty && currentUserId != null) {
-      myVote = votes.firstWhere(
-        (v) => v['user_id'] == currentUserId,
-        orElse: () => {'vote_type': 0},
-      )['vote_type'];
-    }
-
-    return Post(
-      id: data['id'],
-      communityId: data['community_id'],
-      communityName: community != null ? community['name'] : data['community_name'],
-      communitySlug: community != null ? community['slug'] : data['community_slug'],
-      authorId: data['author_id'],
-      authorName: author != null 
-          ? '${author['first_name']} ${author['last_name']}' 
-          : (data['author_name'] ?? 'Unknown'),
-      title: data['title'],
-      content: data['content'],
-      imageUrl: data['image_url'],
-      upvotes: data['upvotes_count'] ?? 0,
-      comments: data['comments_count'] ?? 0,
-      myVote: myVote,
-      createdAt: DateTime.parse(data['created_at']),
-    );
-  }
-
-  Post copyWith({
-    int? upvotes,
-    int? comments,
-    int? myVote,
-  }) {
-    return Post(
-      id: id,
-      communityId: communityId,
-      communityName: communityName,
-      communitySlug: communitySlug,
-      authorId: authorId,
-      authorName: authorName,
-      title: title,
-      content: content,
-      imageUrl: imageUrl,
-      upvotes: upvotes ?? this.upvotes,
-      comments: comments ?? this.comments,
-      myVote: myVote ?? this.myVote,
-      createdAt: createdAt,
-    );
-  }
-}
+export '../models/community_models.dart';
 
 abstract class CommunityService {
   Future<List<Post>> getPosts(String communityId, {String filter = 'Hot'});
   Future<List<Post>> getHomeFeed({String filter = 'Hot'});
+  Stream<List<Post>> getHomeFeedStream({String filter = 'Hot'});
   Stream<List<Post>> getPostsStream(String communityId);
   Future<void> createPost(String communityId, String title, {String? content, String? imageUrl});
   Future<void> votePost(String postId, int voteType);
+  Future<void> addComment(String postId, String content, {String? parentId});
+  Future<List<CommunityComment>> getComments(String postId);
   Future<String> uploadImage(String path, List<int> bytes);
   Future<List<Post>> searchPosts(String query);
   Future<List<Conversation>> searchCommunities(String query);
@@ -112,6 +31,11 @@ class LocalCommunityService implements CommunityService {
   Future<List<Post>> getHomeFeed({String filter = 'Hot'}) async => [];
 
   @override
+  Stream<List<Post>> getHomeFeedStream({String filter = 'Hot'}) async* {
+    yield [];
+  }
+
+  @override
   Stream<List<Post>> getPostsStream(String communityId) async* {
     yield [];
   }
@@ -121,6 +45,42 @@ class LocalCommunityService implements CommunityService {
   
   @override
   Future<void> votePost(String postId, int voteType) async {}
+
+  @override
+  Future<void> addComment(String postId, String content, {String? parentId}) async {}
+
+  @override
+  Future<List<CommunityComment>> getComments(String postId) async {
+    return [
+      CommunityComment(
+        id: '1',
+        postId: postId,
+        authorId: 'user1',
+        authorName: 'Garga D mel',
+        content: 'Ohh Sheesh',
+        createdAt: DateTime.now().subtract(const Duration(days: 5)),
+        upvotes: 12,
+        replies: [
+          CommunityComment(
+            id: '2',
+            postId: postId,
+            authorId: 'user2',
+            authorName: 'Bulba Saur',
+            content: 'Sheeshable',
+            createdAt: DateTime.now().subtract(const Duration(days: 4)),
+          ),
+        ],
+      ),
+      CommunityComment(
+        id: '3',
+        postId: postId,
+        authorId: 'user3',
+        authorName: 'Garga D mel',
+        content: 'Ohh Sheesh',
+        createdAt: DateTime.now().subtract(const Duration(days: 5)),
+      ),
+    ];
+  }
 
   @override
   Future<String> uploadImage(String path, List<int> bytes) async => '';

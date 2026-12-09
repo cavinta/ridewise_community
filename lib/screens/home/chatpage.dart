@@ -391,7 +391,7 @@ class _ChatPageState extends State<ChatPage> {
         padding: const EdgeInsets.symmetric(vertical: 8.0),
         child: Icon(
           Icons.thumb_up_alt_rounded,
-          color: const Color(0xFFFBC02D),
+          color: const Color(0xFF184938),
           size: 36,
           shadows: [
             Shadow(
@@ -560,7 +560,7 @@ class _ChatPageState extends State<ChatPage> {
                   onPressed: _sendMessage,
                   icon: Icon(
                     text.isEmpty ? Icons.thumb_up_alt_rounded : Icons.send_rounded,
-                    color: text.isEmpty ? const Color(0xFFFBC02D) : const Color(0xFF184938),
+                    color: const Color(0xFF184938),
                     size: 28,
                   ),
                 );

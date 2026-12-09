@@ -47,6 +47,17 @@ class _LandingScreenState extends State<LandingScreen> {
         ? SupabaseAccountRepository(client: Supabase.instance.client)
         : widget.accountRepository ?? LocalAccountService());
     chatService.setCurrentUser(widget.account);
+
+    // Initialize dummy community for new users if not joined
+    if (widget.account != null) {
+      chatService.startConversation(
+        'c/fixie-culture',
+        'fixie-culture',
+        'Community',
+        description: 'Dedicated to fixed gear bicycles, track bikes, and urban cycling culture.',
+        topics: ['Fixie', 'Track', 'Urban'],
+      );
+    }
   }
 
   static const List<OnboardingOption> _aspirantOptions = [
@@ -220,28 +231,20 @@ class _LandingScreenState extends State<LandingScreen> {
         .where((c) => c.userRole == 'Community')
         .toList();
 
-    if (communities.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Join a community first to create a post!',
-            style: GoogleFonts.inter(fontWeight: FontWeight.w600),
-          ),
-          backgroundColor: const Color(0xFF184938),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          action: SnackBarAction(
-            label: 'Discover',
-            textColor: const Color(0xFF86CE90),
-            onPressed: () => _handleNavSelect(0),
-          ),
-        ),
-      );
-      return;
-    }
+    // If no communities joined, allow posting to the general RideWise community
+    final List<Conversation> availableCommunities = communities.isEmpty
+        ? [
+            Conversation(
+              userId: 'c/ridewise',
+              userName: 'RideWise',
+              userRole: 'Community',
+              messages: [],
+            )
+          ]
+        : communities;
 
-    if (communities.length == 1) {
-      final community = communities.first;
+    if (availableCommunities.length == 1) {
+      final community = availableCommunities.first;
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => CreatePostScreen(
@@ -251,7 +254,7 @@ class _LandingScreenState extends State<LandingScreen> {
         ),
       );
     } else {
-      _showCommunityPicker(communities);
+      _showCommunityPicker(availableCommunities);
     }
   }
 

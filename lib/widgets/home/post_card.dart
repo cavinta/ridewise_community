@@ -6,6 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../services/chat_service.dart';
 import '../../models/chat_models.dart';
 import '../../screens/home/community_detail_screen.dart';
+import 'comment_sheet.dart';
 
 class PostCard extends StatelessWidget {
   final Post post;
@@ -205,16 +206,41 @@ class PostCard extends StatelessWidget {
                   children: [
                     _buildVoteButton(context, isUpvoted),
                     const SizedBox(width: 16),
-                    _buildStatItem(Icons.chat_bubble_outline_rounded,
-                        post.comments.toString()),
+                    _buildStatItem(
+                      Icons.chat_bubble_outline_rounded,
+                      post.comments.toString(),
+                      onTap: () => _showCommentDialog(context),
+                    ),
                     const Spacer(),
-                    const Icon(Icons.share_outlined,
-                        color: Color(0xFF5E7065), size: 20),
+                    IconButton(
+                      icon: const Icon(Icons.share_outlined,
+                          color: Color(0xFF5E7065), size: 20),
+                      onPressed: () {
+                        // Handle share
+                      },
+                    ),
                   ],
                 ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showCommentDialog(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.9,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        builder: (_, scrollController) => CommentSheet(
+          post: post,
+          scrollController: scrollController,
         ),
       ),
     );
@@ -359,20 +385,23 @@ class PostCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatItem(IconData icon, String label) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: const Color(0xFF5E7065)),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: GoogleFonts.inter(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF5E7065),
+  Widget _buildStatItem(IconData icon, String label, {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: const Color(0xFF5E7065)),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF5E7065),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

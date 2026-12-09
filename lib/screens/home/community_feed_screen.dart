@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -29,24 +30,93 @@ class CommunityFeedScreen extends StatefulWidget {
 class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
   List<Post> _feedPosts = [];
   bool _isLoading = true;
+  StreamSubscription? _feedSubscription;
 
   @override
   void initState() {
     super.initState();
-    _loadFeed();
+    _setupFeedSubscription();
+  }
+
+  @override
+  void dispose() {
+    _feedSubscription?.cancel();
+    super.dispose();
+  }
+
+  void _setupFeedSubscription() {
+    setState(() => _isLoading = true);
+    
+    // Hardcoded initial posts
+    final hardcodedPost = Post(
+      id: 'welcome-post',
+      communityId: 'c/ridewise',
+      communityName: 'ridewise',
+      communitySlug: 'ridewise',
+      authorId: 'admin',
+      authorName: 'RideWise Team',
+      title: 'Welcome to RideWise! 🚲',
+      content: 'We\'re thrilled to have you in our cycling community. Start by exploring local groups, sharing your favorite routes, or asking for gear advice. Happy riding!',
+      imageUrl: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=2070&auto=format&fit=crop',
+      upvotes: 128,
+      comments: 24,
+      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+    );
+
+    final dummyPost2 = Post(
+      id: 'dummy-2',
+      communityId: 'c/cycling',
+      communityName: 'cycling',
+      communitySlug: 'cycling',
+      authorId: 'user2',
+      authorName: 'RoadWarrior',
+      title: 'Morning ride through the valley 🏔️',
+      content: 'The air was crisp and the roads were empty. Best way to start the day. Who else is hitting the trails this weekend?',
+      imageUrl: 'https://images.unsplash.com/photo-1474552226712-ac0f0961a954?q=80&w=2071&auto=format&fit=crop',
+      upvotes: 85,
+      comments: 12,
+      createdAt: DateTime.now().subtract(const Duration(hours: 5)),
+    );
+
+    final dummyPost3 = Post(
+      id: 'dummy-3',
+      communityId: 'c/fixie-culture',
+      communityName: 'fixie-culture',
+      communitySlug: 'fixie-culture',
+      authorId: 'user3',
+      authorName: 'FixedGearFan',
+      title: 'New build day! ⛓️',
+      content: 'Just finished putting together this track-inspired build for my daily commute. No brakes, no problems (mostly). What do you think of the color scheme?',
+      imageUrl: 'https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?q=80&w=2070&auto=format&fit=crop',
+      upvotes: 210,
+      comments: 45,
+      createdAt: DateTime.now().subtract(const Duration(hours: 1)),
+    );
+
+    _feedSubscription = CommunityService().getHomeFeedStream().listen(
+      (posts) {
+        if (mounted) {
+          setState(() {
+            _feedPosts = [dummyPost3, hardcodedPost, dummyPost2, ...posts];
+            _isLoading = false;
+          });
+        }
+      },
+      onError: (e) {
+        if (mounted) {
+          setState(() {
+            _feedPosts = [dummyPost3, hardcodedPost, dummyPost2];
+            _isLoading = false;
+          });
+        }
+      },
+    );
   }
 
   Future<void> _loadFeed() async {
-    setState(() => _isLoading = true);
-    try {
-      final posts = await CommunityService().getHomeFeed();
-      setState(() {
-        _feedPosts = posts;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() => _isLoading = false);
-    }
+    // Explicit refresh
+    _feedSubscription?.cancel();
+    _setupFeedSubscription();
   }
 
   @override
@@ -274,6 +344,17 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
               'Your feed is quiet.\nJoin some communities to see posts!',
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(color: const Color(0xFF8A998E)),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: widget.onNewPost,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF184938),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              ),
+              child: const Text('Create your first post'),
             ),
           ],
         ),

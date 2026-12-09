@@ -295,35 +295,63 @@ class SupabaseChatService implements ChatService {
       final slug = userId.startsWith('c/') ? userId.substring(2) : userId;
 
       try {
-        final communityData = {
-          'name': userName,
-          'slug': slug,
-          'description': description,
-          'topics': topics,
-          'creator_id': myId,
-        };
+        // Check if community already exists
+        final existing = await client.from('communities').select('id').eq('slug', slug).maybeSingle();
+        String communityId;
 
-        final response = await client.from('communities').insert(communityData).select().single();
-        final communityId = response['id'];
+        if (existing == null) {
+          final communityData = {
+            'name': userName,
+            'slug': slug,
+            'description': description,
+            'topics': topics,
+            'creator_id': myId,
+          };
+          final response = await client.from('communities').insert(communityData).select().single();
+          communityId = response['id'];
+        } else {
+          communityId = existing['id'];
+        }
 
-        // Add creator as admin member
-        await client.from('community_members').insert({
-          'community_id': communityId,
-          'user_id': myId,
-          'role': 'admin',
-        });
+        // Add user as member if not already
+        final membership = await client.from('community_members')
+            .select()
+            .eq('community_id', communityId)
+            .eq('user_id', myId)
+            .maybeSingle();
+        
+        if (membership == null) {
+          await client.from('community_members').insert({
+            'community_id': communityId,
+            'user_id': myId,
+            'role': 'member',
+          });
+        }
 
-        _conversations[userId] = Conversation(
-          userId: userId,
-          userName: userName,
-          userRole: userRole,
-          messages: [],
-          description: description,
-          topics: topics ?? [],
-        );
+        if (!_conversations.containsKey(userId)) {
+          _conversations[userId] = Conversation(
+            userId: userId,
+            userName: userName,
+            userRole: userRole,
+            messages: [],
+            description: description,
+            topics: topics ?? [],
+          );
+        }
         _notify();
       } catch (e) {
-        // Handle error
+        // Fallback for UI if DB fails
+        if (!_conversations.containsKey(userId)) {
+          _conversations[userId] = Conversation(
+            userId: userId,
+            userName: userName,
+            userRole: userRole,
+            messages: [],
+            description: description,
+            topics: topics ?? [],
+          );
+          _notify();
+        }
       }
     } else {
       if (!_conversations.containsKey(userId)) {
